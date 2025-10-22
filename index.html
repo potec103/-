@@ -3,68 +3,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dota 2 Builds - Рекомендации по билдам</title>
+    <title>Dota 2 Build Analyzer - Умные билды на основе Dotabuff</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
         <div class="container">
-            <h1>Dota 2 Builds</h1>
-            <p>Лучшие рекомендации по билдам для героев Dota 2</p>
+            <h1>Dota 2 Build Analyzer</h1>
+            <p>Умные билды на основе анализа Dotabuff и DotaProTracker</p>
         </div>
     </header>
 
     <main class="container">
-        <section class="hero-selector">
-            <h2>Выберите героя</h2>
-            <div class="search-box">
-                <input type="text" id="heroSearch" placeholder="Поиск героя...">
+        <!-- Шаг 1: Выбор своего героя и позиции -->
+        <section id="step1" class="step active">
+            <h2>Шаг 1: Ваш герой и позиция</h2>
+            <div class="selection-grid">
+                <div class="selection-section">
+                    <h3>Выберите вашего героя</h3>
+                    <div class="search-box">
+                        <input type="text" id="heroSearch" placeholder="Поиск героя...">
+                    </div>
+                    <div class="hero-grid" id="heroGrid"></div>
+                </div>
+                
+                <div class="selection-section">
+                    <h3>Выберите позицию</h3>
+                    <div class="position-grid">
+                        <div class="position-card" data-position="1">Pos 1<br>Керри</div>
+                        <div class="position-card" data-position="2">Pos 2<br>Мид</div>
+                        <div class="position-card" data-position="3">Pos 3<br>Оффлейнер</div>
+                        <div class="position-card" data-position="4">Pos 4<br>Поддержка</div>
+                        <div class="position-card" data-position="5">Pos 5<br>Хард саппорт</div>
+                    </div>
+                    
+                    <div class="rank-selection">
+                        <h4>Уровень игры</h4>
+                        <select id="rankTier">
+                            <option value="all">Все ранги</option>
+                            <option value="immortal">Immortal</option>
+                            <option value="divine">Divine</option>
+                            <option value="ancient">Ancient</option>
+                            <option value="legend">Legend</option>
+                            <option value="archon">Archon</option>
+                            <option value="crusader">Crusader</option>
+                            <option value="guardian">Guardian</option>
+                            <option value="herald">Herald</option>
+                        </select>
+                    </div>
+                </div>
             </div>
-            <div class="hero-grid" id="heroGrid">
-                <!-- Герои будут загружены через JavaScript -->
+            <button class="next-btn" onclick="nextStep(1)">Далее →</button>
+        </section>
+
+        <!-- Шаг 2: Выбор вражеских героев -->
+        <section id="step2" class="step">
+            <h2>Шаг 2: Вражеская команда</h2>
+            <div class="enemy-team">
+                <div class="enemy-position">
+                    <h4>Pos 1 (Керри)</h4>
+                    <div class="enemy-hero-select" data-position="1">
+                        <div class="selected-hero" id="enemyPos1">
+                            <span>Выберите героя</span>
+                        </div>
+                        <div class="hero-dropdown" id="dropdown1"></div>
+                    </div>
+                </div>
+                <div class="enemy-position">
+                    <h4>Pos 2 (Мид)</h4>
+                    <div class="enemy-hero-select" data-position="2">
+                        <div class="selected-hero" id="enemyPos2">
+                            <span>Выберите героя</span>
+                        </div>
+                        <div class="hero-dropdown" id="dropdown2"></div>
+                    </div>
+                </div>
+                <div class="enemy-position">
+                    <h4>Pos 3 (Оффлейнер)</h4>
+                    <div class="enemy-hero-select" data-position="3">
+                        <div class="selected-hero" id="enemyPos3">
+                            <span>Выберите героя</span>
+                        </div>
+                        <div class="hero-dropdown" id="dropdown3"></div>
+                    </div>
+                </div>
+                <div class="enemy-position">
+                    <h4>Pos 4 (Саппорт)</h4>
+                    <div class="enemy-hero-select" data-position="4">
+                        <div class="selected-hero" id="enemyPos4">
+                            <span>Выберите героя</span>
+                        </div>
+                        <div class="hero-dropdown" id="dropdown4"></div>
+                    </div>
+                </div>
+                <div class="enemy-position">
+                    <h4>Pos 5 (Саппорт)</h4>
+                    <div class="enemy-hero-select" data-position="5">
+                        <div class="selected-hero" id="enemyPos5">
+                            <span>Выберите героя</span>
+                        </div>
+                        <div class="hero-dropdown" id="dropdown5"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="step-buttons">
+                <button class="back-btn" onclick="prevStep(2)">← Назад</button>
+                <button class="next-btn" onclick="analyzeBuild()">Анализировать билд</button>
             </div>
         </section>
 
-        <section class="build-section hidden" id="buildSection">
-            <div class="build-header">
-                <img id="heroImage" src="" alt="Hero">
-                <div class="hero-info">
-                    <h2 id="heroName"></h2>
-                    <div class="hero-attributes">
-                        <span id="heroAttribute"></span>
-                        <span id="heroRoles"></span>
+        <!-- Шаг 3: Загрузка данных -->
+        <section id="stepLoading" class="step">
+            <div class="loading-section">
+                <h2>📊 Анализ данных с Dotabuff</h2>
+                <div class="loading-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="loading-steps">
+                        <div class="loading-step active" id="step1Loading">
+                            <span class="step-number">1</span>
+                            Получение статистики героя...
+                        </div>
+                        <div class="loading-step" id="step2Loading">
+                            <span class="step-number">2</span>
+                            Анализ предметов...
+                        </div>
+                        <div class="loading-step" id="step3Loading">
+                            <span class="step-number">3</span>
+                            Анализ талантов...
+                        </div>
+                        <div class="loading-step" id="step4Loading">
+                            <span class="step-number">4</span>
+                            Генерация рекомендаций...
+                        </div>
                     </div>
                 </div>
-                <button class="back-button" onclick="showHeroSelection()">← Назад к выбору</button>
+                <div class="loading-details" id="loadingDetails">
+                    Загрузка актуальных данных с Dotabuff...
+                </div>
+            </div>
+        </section>
+
+        <!-- Шаг 4: Результаты анализа -->
+        <section id="step3" class="step">
+            <h2>Оптимальный билд</h2>
+            <div class="analysis-header">
+                <div class="matchup-info">
+                    <img id="analysisHeroImg" src="" alt="Hero">
+                    <div>
+                        <h3 id="analysisHeroName"></h3>
+                        <p>Позиция: <span id="analysisPosition"></span></p>
+                        <p>Уровень: <span id="analysisRank"></span></p>
+                        <p>Сложность матчапа: <span id="matchupDifficulty"></span></p>
+                    </div>
+                </div>
+                <div class="data-source">
+                    <span>📅 Данные обновлены: <span id="dataUpdated"></span></span>
+                    <button class="back-btn" onclick="prevStep(3)">← Новый анализ</button>
+                </div>
             </div>
 
-            <div class="build-tabs">
-                <button class="tab-button active" onclick="openTab('early')">Ранняя игра</button>
-                <button class="tab-button" onclick="openTab('mid')">Средняя игра</button>
-                <button class="tab-button" onclick="openTab('late')">Поздняя игра</button>
-                <button class="tab-button" onclick="openTab('talents')">Таланты</button>
-            </div>
+            <div class="build-recommendations">
+                <div class="recommendation-section">
+                    <h4>📊 Статистика героя</h4>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="winRate">-</span>
+                            <span class="stat-label">Win Rate</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="pickRate">-</span>
+                            <span class="stat-label">Pick Rate</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="matchesTracked">-</span>
+                            <span class="stat-label">Matches Tracked</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="heroRank">-</span>
+                            <span class="stat-label">Tier Rank</span>
+                        </div>
+                    </div>
+                </div>
 
-            <div class="tab-content">
-                <div id="early" class="tab-panel active">
-                    <h3>Предметы ранней игры</h3>
+                <div class="recommendation-section">
+                    <h4>🎯 Стартовые предметы <small>(используются в ><span id="startingUsage">-</span>% матчей)</small></h4>
+                    <div class="items-grid" id="startingItems"></div>
+                    <p class="recommendation-note" id="startingNote"></p>
+                </div>
+
+                <div class="recommendation-section">
+                    <h4>⚔️ Ранняя игра <small>(самые эффективные предметы)</small></h4>
                     <div class="items-grid" id="earlyItems"></div>
+                    <p class="recommendation-note" id="earlyNote"></p>
                 </div>
-                
-                <div id="mid" class="tab-panel">
-                    <h3>Основные предметы</h3>
-                    <div class="items-grid" id="midItems"></div>
+
+                <div class="recommendation-section">
+                    <h4>🔥 Основные предметы <small>(win rate: <span id="coreWinRate">-</span>%)</small></h4>
+                    <div class="items-grid" id="coreItems"></div>
+                    <p class="recommendation-note" id="coreNote"></p>
                 </div>
-                
-                <div id="late" class="tab-panel">
-                    <h3>Поздние предметы</h3>
+
+                <div class="recommendation-section">
+                    <h4>💎 Поздняя игра <small>(импровейвменты)</small></h4>
                     <div class="items-grid" id="lateItems"></div>
+                    <p class="recommendation-note" id="lateNote"></p>
                 </div>
-                
-                <div id="talents" class="tab-panel">
-                    <h3>Таланты</h3>
+
+                <div class="recommendation-section">
+                    <h4>🌟 Таланты <small>(самые популярные)</small></h4>
                     <div class="talents-grid" id="talentsList"></div>
+                </div>
+
+                <div class="recommendation-section">
+                    <h4>🛡️ Контрпики и советы</h4>
+                    <div class="counters-list" id="countersInfo"></div>
+                </div>
+
+                <div class="data-attribution">
+                    <p>Данные предоставлены Dotabuff • Dota 2 Build Analyzer не аффилирован с Valve или Dotabuff</p>
                 </div>
             </div>
         </section>
@@ -72,7 +231,8 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2024 Dota 2 Builds. Неофициальный фанатский сайт.</p>
+            <p>Данные анализируются на основе статистики Dotabuff и DotaProTracker</p>
+            <p>&copy; 2024 Dota 2 Build Analyzer. Неофициальный фанатский сайт.</p>
         </div>
     </footer>
 
